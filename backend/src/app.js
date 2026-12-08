@@ -1,35 +1,19 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { createCorsOptions } from './config/cors.js';
 import { env } from './config/env.js';
-import { AppError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
-import apiRoutes from './routes/index.js';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { sanitizeNoSql } from './middlewares/sanitize.middleware.js';
+import { createApiRouter } from './routes/index.js';
 
-export const createCorsOptions = (allowedOrigins = env.corsOrigins) => ({
-  origin: (origin, callback) => {
-    // Permite herramientas locales/CLI o pruebas sin cabecera Origin
-    if (!origin) {
-      return callback(null, true);
-    }
+export { createCorsOptions };
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(
-      new AppError(
-        `Origen no autorizado por la política CORS: ${origin}`,
-        403,
-        'CORS_NOT_ALLOWED'
-      )
-    );
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-});
-
-export const createApp = ({ corsOrigins = env.corsOrigins, registerExtraRoutes } = {}) => {
+export const createApp = ({
+  corsOrigins = env.corsOrigins,
+  authOptions,
+  registerExtraRoutes,
+} = {}) => {
   const app = express();
 
   app.disable('x-powered-by');
@@ -37,8 +21,9 @@ export const createApp = ({ corsOrigins = env.corsOrigins, registerExtraRoutes }
   app.use(cors(createCorsOptions(corsOrigins)));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
+  app.use(sanitizeNoSql);
 
-  app.use('/api', apiRoutes);
+  app.use('/api', createApiRouter({ authOptions }));
 
   if (typeof registerExtraRoutes === 'function') {
     registerExtraRoutes(app);
@@ -50,6 +35,4 @@ export const createApp = ({ corsOrigins = env.corsOrigins, registerExtraRoutes }
   return app;
 };
 
-const app = createApp();
-
-export default app;
+export default createApp();

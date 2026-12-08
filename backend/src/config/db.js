@@ -25,6 +25,7 @@ export const connectDB = async (uri = env.mongoUri) => {
   }
 
   mongoose.set('strictQuery', true);
+  mongoose.set('sanitizeFilter', true);
 
   const connection = await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 5000,
