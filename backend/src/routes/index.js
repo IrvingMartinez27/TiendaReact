@@ -1,8 +1,14 @@
 import { Router } from 'express';
+import authRoutes, { createAuthRouter } from './auth.routes.js';
 import healthRoutes from './health.routes.js';
 
-const router = Router();
+export const createApiRouter = ({ authOptions } = {}) => {
+  const router = Router();
 
-router.use('/health', healthRoutes);
+  router.use('/health', healthRoutes);
+  router.use('/auth', authOptions ? createAuthRouter(authOptions) : authRoutes);
 
-export default router;
+  return router;
+};
+
+export default createApiRouter();
