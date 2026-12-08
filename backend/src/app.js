@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { createCorsOptions } from './config/cors.js';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { sanitizeNoSql } from './middlewares/sanitize.middleware.js';
 import { createApiRouter } from './routes/index.js';
 
 export { createCorsOptions };
@@ -20,6 +21,7 @@ export const createApp = ({
   app.use(cors(createCorsOptions(corsOrigins)));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
+  app.use(sanitizeNoSql);
 
   app.use('/api', createApiRouter({ authOptions }));
 
