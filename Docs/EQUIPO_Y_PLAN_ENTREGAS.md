@@ -130,14 +130,14 @@ Documento de contexto operativo para el proyecto **Tienda — Sistema de Gestió
 
 ### Ramas de GitHub
 - `feature/e1-env-error-handling` *(completada e integrada en `develop`)*
-- `feature/e2-auth-jwt-rbac`
-- `feature/e2-users-management`
+- `feature/e2-auth-jwt-rbac` *(completada e integrada en `develop`)*
+- `feature/e2-users-management` *(completada e integrada en `develop`)*
 
 ### Entregables diarios
 - [x] **Día 1 (06/12/2026):** Estructura base del backend/frontend, `.env` / `.env.example`, CORS restringido, conexión a MongoDB Atlas y middleware centralizado de errores (`400/409/422`) (`feature/e1-env-error-handling`).
 - [x] **Día 2 (07/12/2026):** `POST /api/auth/login` con `bcrypt`, emisión de JWT, bloqueo tras 5 intentos fallidos, middlewares `jwt.verify` (`401`) y rol (`403`) + pantalla Login (`feature/e2-auth-jwt-rbac`).
 - [x] **Día 3 (08/12/2026):** Módulo completo de **Usuarios** (solo admin: modal *Nuevo usuario*, tabla con nombre/correo/rol/estado y acciones de edición/desactivación; `403` para cajero) (`feature/e2-users-management`).
-- [ ] **Día 4 (09/12/2026):** Verificación de protección de rutas, expiración JWT (`401`), bloqueo de cajero (`403`) y merge limpio de sus ramas a `develop`.
+- [x] **Día 4 (09/12/2026):** Verificación de protección de rutas, expiración JWT (`401`), bloqueo de cajero (`403`) y merge limpio de sus ramas a `develop`.
 - [ ] **Día 5 (10/12/2026):** Revisión final de `.env` (sin secretos en el repo), permisos de roles y coordinación del cierre como Scrum Master.
 
 ---
