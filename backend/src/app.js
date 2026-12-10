@@ -12,6 +12,7 @@ export { createCorsOptions };
 export const createApp = ({
   corsOrigins = env.corsOrigins,
   authOptions,
+  usersOptions,
   registerExtraRoutes,
 } = {}) => {
   const app = express();
@@ -23,7 +24,7 @@ export const createApp = ({
   app.use(express.urlencoded({ extended: true }));
   app.use(sanitizeNoSql);
 
-  app.use('/api', createApiRouter({ authOptions }));
+  app.use('/api', createApiRouter({ authOptions, usersOptions }));
 
   if (typeof registerExtraRoutes === 'function') {
     registerExtraRoutes(app);
