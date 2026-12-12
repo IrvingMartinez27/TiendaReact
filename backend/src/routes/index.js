@@ -3,6 +3,7 @@ import authRoutes, { createAuthRouter } from './auth.routes.js';
 import categoryRoutes, { createCategoryRouter } from './category.routes.js';
 import dashboardRoutes, { createDashboardRouter } from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
+import productsRoutes, { createProductsRouter } from './products.routes.js';
 import providerRoutes, { createProviderRouter } from './provider.routes.js';
 import usersRoutes, { createUsersRouter } from './users.routes.js';
 
@@ -12,6 +13,7 @@ export const createApiRouter = ({
   dashboardOptions,
   categoryOptions,
   providerOptions,
+  productOptions,
 } = {}) => {
   const router = Router();
   const sharedJwtSecret = authOptions?.jwtSecret;
@@ -34,6 +36,12 @@ export const createApiRouter = ({
     providerOptions || sharedJwtSecret
       ? createProviderRouter({ jwtSecret: sharedJwtSecret, ...providerOptions })
       : providerRoutes
+  );
+  router.use(
+    '/products',
+    productOptions || sharedJwtSecret
+      ? createProductsRouter({ jwtSecret: sharedJwtSecret, ...productOptions })
+      : productsRoutes
   );
 
   return router;
