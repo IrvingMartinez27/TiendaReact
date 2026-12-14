@@ -19,6 +19,7 @@ export const createApp = ({
   productOptions,
   productsOptions,
   salesOptions,
+  debtorsOptions,
   shiftClosuresOptions,
   registerExtraRoutes,
 } = {}) => {
@@ -41,6 +42,7 @@ export const createApp = ({
       providerOptions,
       productOptions: productOptions || productsOptions,
       salesOptions,
+      debtorsOptions,
       shiftClosuresOptions,
     })
   );

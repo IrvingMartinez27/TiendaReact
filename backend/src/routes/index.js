@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes, { createAuthRouter } from './auth.routes.js';
 import categoryRoutes, { createCategoryRouter } from './category.routes.js';
 import dashboardRoutes, { createDashboardRouter } from './dashboard.routes.js';
+import debtorsRoutes, { createDebtorsRouter } from './debtors.routes.js';
 import healthRoutes from './health.routes.js';
 import productsRoutes, { createProductsRouter } from './products.routes.js';
 import providerRoutes, { createProviderRouter } from './provider.routes.js';
@@ -18,6 +19,7 @@ export const createApiRouter = ({
   productOptions,
   productsOptions,
   salesOptions,
+  debtorsOptions,
   shiftClosuresOptions,
 } = {}) => {
   const router = Router();
@@ -54,6 +56,12 @@ export const createApiRouter = ({
     salesOptions || sharedJwtSecret
       ? createSalesRouter({ jwtSecret: sharedJwtSecret, ...salesOptions })
       : salesRoutes
+  );
+  router.use(
+    '/debtors',
+    debtorsOptions || sharedJwtSecret
+      ? createDebtorsRouter({ jwtSecret: sharedJwtSecret, ...debtorsOptions })
+      : debtorsRoutes
   );
   router.use(
     '/shift-closures',

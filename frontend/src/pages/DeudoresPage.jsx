@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, UserPlus } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
 import DebtorsSummaryCard from '../components/debtors/DebtorsSummaryCard.jsx';
 import DebtorsTable from '../components/debtors/DebtorsTable.jsx';
 import NewDebtorModal from '../components/debtors/NewDebtorModal.jsx';
@@ -9,11 +9,21 @@ import {
   payDebtorRequest,
 } from '../services/debtors.service.js';
 
+const PAGE_SIZE = 20;
+
 const getApiMessage = (err, fallback) => err?.response?.data?.error?.message || fallback;
 
 export default function DeudoresPage() {
   const [debtors, setDebtors] = useState([]);
   const [totalPending, setTotalPending] = useState(0);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+  const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -22,36 +32,55 @@ export default function DeudoresPage() {
   const [saveError, setSaveError] = useState('');
   const [payingId, setPayingId] = useState(null);
 
-  const loadDebtors = useCallback(async () => {
-    const data = await fetchDebtorsRequest();
-    setDebtors(data.debtors || []);
-    setTotalPending(data.totalPending || 0);
-  }, []);
-
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
     const load = async () => {
+      setLoading(true);
       try {
-        const data = await fetchDebtorsRequest();
-        if (!active) return;
+        const data = await fetchDebtorsRequest({
+          page,
+          limit: PAGE_SIZE,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+
+        const nextPagination = data.pagination ?? {
+          page,
+          limit: PAGE_SIZE,
+          total: data.debtors?.length || 0,
+          totalPages: 1,
+        };
+
+        // Si al liquidar la última deuda de una página quedó vacía, regresa una página.
+        if ((data.debtors?.length || 0) === 0 && page > 1) {
+          setPage(Math.min(page - 1, nextPagination.totalPages));
+          return;
+        }
+
         setDebtors(data.debtors || []);
         setTotalPending(data.totalPending || 0);
+        setPagination(nextPagination);
         setError('');
       } catch (err) {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         setError(getApiMessage(err, 'No se pudieron cargar los deudores.'));
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     load();
 
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [page, reloadKey]);
+
+  const reload = () => setReloadKey((key) => key + 1);
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage < 1 || nextPage > pagination.totalPages || nextPage === page) return;
+    setPage(nextPage);
+  };
 
   const handleOpenModal = () => {
     setSaveError('');
@@ -65,8 +94,9 @@ export default function DeudoresPage() {
     setSaveError('');
     try {
       await createDebtorRequest(payload);
-      await loadDebtors();
       setModalOpen(false);
+      if (page === 1) reload();
+      else setPage(1);
     } catch (err) {
       setSaveError(getApiMessage(err, 'No se pudo registrar a la persona deudora.'));
     } finally {
@@ -79,7 +109,7 @@ export default function DeudoresPage() {
     setError('');
     try {
       await payDebtorRequest(debtor._id);
-      await loadDebtors();
+      reload();
     } catch (err) {
       setError(getApiMessage(err, 'No se pudo liquidar la deuda.'));
     } finally {
@@ -104,7 +134,11 @@ export default function DeudoresPage() {
         </button>
       </div>
 
-      <DebtorsSummaryCard totalPending={totalPending} debtorsCount={debtors.length} loading={loading} />
+      <DebtorsSummaryCard
+        totalPending={totalPending}
+        debtorsCount={pagination.total}
+        loading={loading && debtors.length === 0}
+      />
 
       {error && (
         <div
@@ -118,10 +152,39 @@ export default function DeudoresPage() {
 
       <DebtorsTable
         debtors={debtors}
-        loading={loading}
+        loading={loading && debtors.length === 0}
         payingId={payingId}
         onMarkPaid={handleMarkPaid}
       />
+
+      {pagination.totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-xs">
+          <span>
+            Página <strong>{pagination.page}</strong> de <strong>{pagination.totalPages}</strong> ·{' '}
+            {pagination.total} deudas pendientes
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handlePageChange(page - 1)}
+              disabled={page <= 1 || loading}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Anterior</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePageChange(page + 1)}
+              disabled={page >= pagination.totalPages || loading}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>Siguiente</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <NewDebtorModal
         open={modalOpen}
