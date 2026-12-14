@@ -19,6 +19,7 @@ export const createApp = ({
   productOptions,
   productsOptions,
   salesOptions,
+  shiftClosuresOptions,
   registerExtraRoutes,
 } = {}) => {
   const app = express();
@@ -40,6 +41,7 @@ export const createApp = ({
       providerOptions,
       productOptions: productOptions || productsOptions,
       salesOptions,
+      shiftClosuresOptions,
     })
   );
 

@@ -6,6 +6,7 @@ import healthRoutes from './health.routes.js';
 import productsRoutes, { createProductsRouter } from './products.routes.js';
 import providerRoutes, { createProviderRouter } from './provider.routes.js';
 import salesRoutes, { createSalesRouter } from './sales.routes.js';
+import shiftClosureRoutes, { createShiftClosureRouter } from './shiftClosure.routes.js';
 import usersRoutes, { createUsersRouter } from './users.routes.js';
 
 export const createApiRouter = ({
@@ -17,6 +18,7 @@ export const createApiRouter = ({
   productOptions,
   productsOptions,
   salesOptions,
+  shiftClosuresOptions,
 } = {}) => {
   const router = Router();
   const sharedJwtSecret = authOptions?.jwtSecret;
@@ -52,6 +54,12 @@ export const createApiRouter = ({
     salesOptions || sharedJwtSecret
       ? createSalesRouter({ jwtSecret: sharedJwtSecret, ...salesOptions })
       : salesRoutes
+  );
+  router.use(
+    '/shift-closures',
+    shiftClosuresOptions || sharedJwtSecret
+      ? createShiftClosureRouter({ jwtSecret: sharedJwtSecret, ...shiftClosuresOptions })
+      : shiftClosureRoutes
   );
 
   return router;
