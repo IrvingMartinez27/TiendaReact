@@ -1,7 +1,7 @@
 import api from './api.js';
 
-export const fetchDebtorsRequest = async () => {
-  const { data } = await api.get('/debtors');
+export const fetchDebtorsRequest = async ({ page = 1, limit, signal } = {}) => {
+  const { data } = await api.get('/debtors', { params: { page, limit }, signal });
   return data;
 };
 
