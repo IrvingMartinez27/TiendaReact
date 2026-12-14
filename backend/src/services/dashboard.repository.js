@@ -130,6 +130,58 @@ export const createMongooseDashboardRepository = ({ timezone = SERVER_TIMEZONE }
     }));
   },
 
+  getProductSales: async (range) => {
+    const rows = await resolveModel('Sale').aggregate([
+      matchRange(range),
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: '$items.product',
+          name: { $first: '$items.name' },
+          quantity: { $sum: '$items.quantity' },
+          revenue: { $sum: '$items.subtotal' },
+        },
+      },
+      { $sort: { quantity: -1, revenue: -1 } },
+    ]);
+
+    return rows.map(({ _id, name, quantity, revenue }) => ({
+      productId: _id ? _id.toString() : null,
+      name,
+      quantity,
+      revenue,
+    }));
+  },
+
+  getCatalogForAnalysis: async () => {
+    resolveModel('Provider');
+    const products = await resolveModel('Product')
+      .find({ active: true })
+      .select('name stock minStock unit cost salePrice provider')
+      .populate('provider', 'name presaleDays deliveryDays')
+      .sort({ stock: 1 })
+      .limit(300)
+      .lean()
+      .exec();
+
+    return products.map((product) => ({
+      id: product._id.toString(),
+      name: product.name,
+      stock: product.stock,
+      minStock: product.minStock,
+      unit: product.unit,
+      cost: product.cost,
+      salePrice: product.salePrice,
+      provider: product.provider
+        ? {
+            name: product.provider.name,
+            presaleDays: product.provider.presaleDays,
+            deliveryDays: product.provider.deliveryDays,
+          }
+        : null,
+    }));
+  },
+
   getInventoryValue: async () => {
     const [result] = await resolveModel('Product').aggregate([
       { $match: { active: true } },

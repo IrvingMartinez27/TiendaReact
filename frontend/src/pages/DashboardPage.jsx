@@ -1,14 +1,22 @@
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import AdminDashboard from '../components/dashboard/AdminDashboard.jsx';
+import AiAnalysisPanel from '../components/dashboard/AiAnalysisPanel.jsx';
 import CashierDashboard from '../components/dashboard/CashierDashboard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { fetchDashboardMetrics } from '../services/dashboard.service.js';
+import {
+  fetchDashboardMetrics,
+  requestDashboardAnalysis,
+} from '../services/dashboard.service.js';
 import { formatDateTime } from '../utils/formatters.js';
 
 const getErrorMessage = (error) =>
   error?.response?.data?.error?.message ||
   'No fue posible cargar las métricas del Dashboard. Intenta nuevamente.';
+
+const getAnalysisErrorMessage = (error) =>
+  error?.response?.data?.error?.message ||
+  'No fue posible solicitar el análisis. Intenta nuevamente.';
 
 export default function DashboardPage() {
   const { isAdmin } = useAuth();
@@ -40,6 +48,19 @@ export default function DashboardPage() {
 
   const handleReload = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  const [aiStatus, setAiStatus] = useState('idle');
+  const [aiResult, setAiResult] = useState(null);
+
+  const handleAnalyze = useCallback(async () => {
+    setAiStatus('loading');
+    try {
+      setAiResult(await requestDashboardAnalysis());
+    } catch (error) {
+      setAiResult({ available: false, message: getAnalysisErrorMessage(error) });
+    }
+    setAiStatus('done');
+  }, []);
+
   return (
     <section className="mx-auto max-w-7xl space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -54,6 +75,22 @@ export default function DashboardPage() {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={handleAnalyze}
+            disabled={aiStatus === 'loading'}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {aiStatus === 'loading' ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            )}
+            Analizar
+          </button>
+        )}
         <button
           type="button"
           onClick={handleReload}
@@ -63,7 +100,12 @@ export default function DashboardPage() {
           <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} aria-hidden="true" />
           Actualizar
         </button>
+        </div>
       </header>
+
+      {isAdmin && aiStatus !== 'idle' && (
+        <AiAnalysisPanel isLoading={aiStatus === 'loading'} result={aiResult} />
+      )}
 
       {status === 'loading' && !metrics && (
         <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-10 text-sm text-slate-600">
