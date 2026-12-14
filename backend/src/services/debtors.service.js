@@ -1,12 +1,24 @@
 import mongoose from 'mongoose';
 import { AppError } from '../middlewares/errorHandler.js';
-import Debtor from '../models/Debtor.js';
 import { roundMoney } from '../utils/money.js';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 const MIN_AMOUNT = 0.01;
+
+// Resolución diferida del modelo: `app.js` no registra modelos al importarse; `server.js` sí.
+const resolveDebtorModel = () => {
+  const model = mongoose.models.Debtor;
+  if (!model) {
+    throw new AppError(
+      'El módulo de deudores aún no está disponible: falta registrar los modelos de la base de datos.',
+      503,
+      'DEBTORS_DATA_UNAVAILABLE'
+    );
+  }
+  return model;
+};
 
 const normalizePositiveInt = (value, fallback, max = Infinity) => {
   const parsed = Number.parseInt(value, 10);
@@ -87,6 +99,7 @@ const toPublicDebtor = (doc) => {
 
 export const defaultDebtorRepository = {
   async findPending({ page = DEFAULT_PAGE, limit = DEFAULT_LIMIT } = {}) {
+    const Debtor = resolveDebtorModel();
     const filter = { paid: false };
     const skip = (page - 1) * limit;
 
@@ -103,17 +116,17 @@ export const defaultDebtorRepository = {
   },
 
   async findById(id) {
-    return Debtor.findById(id).lean();
+    return resolveDebtorModel().findById(id).lean();
   },
 
   async create(data) {
-    const created = await Debtor.create(data);
+    const created = await resolveDebtorModel().create(data);
     return created.toObject();
   },
 
   // Actualización atómica condicional: solo liquida si sigue pendiente.
   async markPaid(id, paidAt) {
-    return Debtor.findOneAndUpdate(
+    return resolveDebtorModel().findOneAndUpdate(
       { _id: id, paid: false },
       { $set: { paid: true, paidAt } },
       { new: true, runValidators: true }
