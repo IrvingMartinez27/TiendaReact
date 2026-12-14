@@ -61,9 +61,9 @@ const defaultUserRepository = {
   isValidId: (id) => mongoose.Types.ObjectId.isValid(id),
 
   findPaginated: async ({ filter, skip, limit }) =>
-    User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
+    User.find(mongoose.trusted(filter)).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
 
-  count: async (filter) => User.countDocuments(filter).exec(),
+  count: async (filter) => User.countDocuments(mongoose.trusted(filter)).exec(),
 
   findById: async (id) => User.findById(id).exec(),
 

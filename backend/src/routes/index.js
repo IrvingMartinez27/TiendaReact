@@ -5,6 +5,7 @@ import dashboardRoutes, { createDashboardRouter } from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
 import productsRoutes, { createProductsRouter } from './products.routes.js';
 import providerRoutes, { createProviderRouter } from './provider.routes.js';
+import salesRoutes, { createSalesRouter } from './sales.routes.js';
 import usersRoutes, { createUsersRouter } from './users.routes.js';
 
 export const createApiRouter = ({
@@ -14,9 +15,12 @@ export const createApiRouter = ({
   categoryOptions,
   providerOptions,
   productOptions,
+  productsOptions,
+  salesOptions,
 } = {}) => {
   const router = Router();
   const sharedJwtSecret = authOptions?.jwtSecret;
+  const resolvedProductOptions = productOptions || productsOptions;
 
   router.use('/health', healthRoutes);
   router.use('/auth', authOptions ? createAuthRouter(authOptions) : authRoutes);
@@ -39,9 +43,15 @@ export const createApiRouter = ({
   );
   router.use(
     '/products',
-    productOptions || sharedJwtSecret
-      ? createProductsRouter({ jwtSecret: sharedJwtSecret, ...productOptions })
+    resolvedProductOptions || sharedJwtSecret
+      ? createProductsRouter({ jwtSecret: sharedJwtSecret, ...resolvedProductOptions })
       : productsRoutes
+  );
+  router.use(
+    '/sales',
+    salesOptions || sharedJwtSecret
+      ? createSalesRouter({ jwtSecret: sharedJwtSecret, ...salesOptions })
+      : salesRoutes
   );
 
   return router;

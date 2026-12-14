@@ -114,7 +114,7 @@ export const createMongooseDashboardRepository = ({ timezone = SERVER_TIMEZONE }
 
   getLowStockProducts: async () => {
     const products = await resolveModel('Product')
-      .find({ active: true, $expr: { $lte: ['$stock', '$minStock'] } })
+      .find({ active: true, $expr: mongoose.trusted({ $lte: ['$stock', '$minStock'] }) })
       .select('name stock minStock unit')
       .sort({ stock: 1 })
       .limit(50)
