@@ -14,6 +14,8 @@ export const createApp = ({
   authOptions,
   usersOptions,
   dashboardOptions,
+  categoryOptions,
+  providerOptions,
   registerExtraRoutes,
 } = {}) => {
   const app = express();
@@ -25,7 +27,16 @@ export const createApp = ({
   app.use(express.urlencoded({ extended: true }));
   app.use(sanitizeNoSql);
 
-  app.use('/api', createApiRouter({ authOptions, usersOptions, dashboardOptions }));
+  app.use(
+    '/api',
+    createApiRouter({
+      authOptions,
+      usersOptions,
+      dashboardOptions,
+      categoryOptions,
+      providerOptions,
+    })
+  );
 
   if (typeof registerExtraRoutes === 'function') {
     registerExtraRoutes(app);
