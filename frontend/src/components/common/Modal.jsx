@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export default function Modal({ open, title, onClose, children, footer }) {
+const SIZE_CLASSES = {
+  md: 'max-w-md',
+  lg: 'max-w-2xl',
+};
+
+export default function Modal({ open, title, onClose, children, footer, size = 'md' }) {
   useEffect(() => {
     if (!open) return undefined;
 
@@ -22,7 +27,7 @@ export default function Modal({ open, title, onClose, children, footer }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl ${SIZE_CLASSES[size] || SIZE_CLASSES.md}`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h3 id="modal-title" className="text-base font-semibold text-slate-900">
