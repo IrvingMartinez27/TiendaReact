@@ -322,7 +322,7 @@ export const defaultProductRepository = {
       filter.active = active;
     }
 
-    return Product.find(filter)
+    return Product.find(mongoose.trusted(filter))
       .populate('category', 'name')
       .populate('provider', 'name')
       .sort({ name: 1 })
@@ -331,10 +331,12 @@ export const defaultProductRepository = {
 
   async search(term) {
     const regex = new RegExp(escapeRegex(term), 'i');
-    return Product.find({
-      active: true,
-      $or: [{ barcode: term }, { barcode: regex }, { name: regex }],
-    })
+    return Product.find(
+      mongoose.trusted({
+        active: true,
+        $or: [{ barcode: term }, { barcode: regex }, { name: regex }],
+      })
+    )
       .select('barcode name salePrice stock unit')
       .limit(POS_SEARCH_LIMIT * 2)
       .lean();
@@ -351,7 +353,7 @@ export const defaultProductRepository = {
     if (!barcode) return null;
     const filter = { barcode };
     if (excludeId) {
-      filter._id = { $ne: excludeId };
+      filter._id = mongoose.trusted({ $ne: excludeId });
     }
     return Product.findOne(filter).lean();
   },

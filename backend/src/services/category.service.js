@@ -76,7 +76,7 @@ const toPublicCategory = (doc) => {
 export const defaultCategoryRepository = {
   async findAll({ search = '', page = DEFAULT_PAGE, limit = DEFAULT_LIMIT } = {}) {
     const filter = search
-      ? { name: { $regex: escapeRegex(search), $options: 'i' } }
+      ? { name: mongoose.trusted({ $regex: escapeRegex(search), $options: 'i' }) }
       : {};
     const skip = (page - 1) * limit;
 
@@ -100,7 +100,7 @@ export const defaultCategoryRepository = {
   async findByName(name, excludeId = null) {
     const filter = { name };
     if (excludeId) {
-      filter._id = { $ne: excludeId };
+      filter._id = mongoose.trusted({ $ne: excludeId });
     }
     return Category.findOne(filter)
       .collation({ locale: 'es', strength: 2 })

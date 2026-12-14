@@ -181,13 +181,13 @@ const toPublicProvider = (doc) => {
 export const defaultProviderRepository = {
   async findAll({ search = '', page = DEFAULT_PAGE, limit = DEFAULT_LIMIT } = {}) {
     const filter = search
-      ? {
+      ? mongoose.trusted({
           $or: [
             { name: { $regex: escapeRegex(search), $options: 'i' } },
             { phone: { $regex: escapeRegex(search), $options: 'i' } },
             { email: { $regex: escapeRegex(search), $options: 'i' } },
           ],
-        }
+        })
       : {};
     const skip = (page - 1) * limit;
 
