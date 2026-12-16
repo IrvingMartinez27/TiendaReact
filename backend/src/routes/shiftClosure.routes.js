@@ -1,8 +1,14 @@
 import { Router } from 'express';
 import { createShiftClosureController } from '../controllers/shiftClosure.controller.js';
 import { createAuthenticateMiddleware, requireRole } from '../middlewares/auth.middleware.js';
+import { predictShiftSales } from '../services/shiftPrediction.service.js';
 
-export const createShiftClosureRouter = ({ repository, predictNextDay, now, jwtSecret } = {}) => {
+export const createShiftClosureRouter = ({
+  repository,
+  predictNextDay = predictShiftSales,
+  now,
+  jwtSecret,
+} = {}) => {
   const router = Router();
   const authenticate = createAuthenticateMiddleware({ jwtSecret });
   const controller = createShiftClosureController({ repository, predictNextDay, now });
