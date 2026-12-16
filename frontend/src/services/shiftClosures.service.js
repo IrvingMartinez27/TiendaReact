@@ -6,6 +6,11 @@ export const fetchShiftPreviewRequest = async ({ signal } = {}) => {
 };
 
 export const closeShiftRequest = async ({ nextShiftCash, periodStart }) => {
-  const { data } = await api.post('/shift-closures', { nextShiftCash, periodStart });
+  // El cierre espera la predicción de IA (el servidor corta a los 20 s).
+  const { data } = await api.post(
+    '/shift-closures',
+    { nextShiftCash, periodStart },
+    { timeout: 30000 }
+  );
   return { closure: data.closure, prediction: data.prediction };
 };
