@@ -12,6 +12,15 @@ export { createCorsOptions };
 export const createApp = ({
   corsOrigins = env.corsOrigins,
   authOptions,
+  usersOptions,
+  dashboardOptions,
+  categoryOptions,
+  providerOptions,
+  productOptions,
+  productsOptions,
+  salesOptions,
+  debtorsOptions,
+  shiftClosuresOptions,
   registerExtraRoutes,
 } = {}) => {
   const app = express();
@@ -23,7 +32,20 @@ export const createApp = ({
   app.use(express.urlencoded({ extended: true }));
   app.use(sanitizeNoSql);
 
-  app.use('/api', createApiRouter({ authOptions }));
+  app.use(
+    '/api',
+    createApiRouter({
+      authOptions,
+      usersOptions,
+      dashboardOptions,
+      categoryOptions,
+      providerOptions,
+      productOptions: productOptions || productsOptions,
+      salesOptions,
+      debtorsOptions,
+      shiftClosuresOptions,
+    })
+  );
 
   if (typeof registerExtraRoutes === 'function') {
     registerExtraRoutes(app);

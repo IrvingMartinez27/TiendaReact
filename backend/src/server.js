@@ -1,3 +1,4 @@
+import './models/index.js';
 import app from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env, validateEnv } from './config/env.js';

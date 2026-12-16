@@ -20,6 +20,8 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
+  anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
+  anthropicTimeoutMs: Number(process.env.ANTHROPIC_TIMEOUT_MS) || 20000,
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
 };
 

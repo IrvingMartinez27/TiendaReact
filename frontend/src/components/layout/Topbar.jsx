@@ -45,14 +45,17 @@ export default function Topbar({ user, apiStatus, onOpenMenu }) {
           </span>
         )}
 
-        <div
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-            BADGE_STYLES[apiStatus.state] || BADGE_STYLES.loading
-          }`}
-        >
-          <Activity className="h-3.5 w-3.5" />
-          <span className="hidden xs:inline sm:inline">{apiStatus.label}</span>
-        </div>
+        {/* El estado técnico de la API y la base de datos solo se muestra al administrador. */}
+        {isAdmin && (
+          <div
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              BADGE_STYLES[apiStatus.state] || BADGE_STYLES.loading
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" />
+            <span className="hidden xs:inline sm:inline">{apiStatus.label}</span>
+          </div>
+        )}
       </div>
     </header>
   );

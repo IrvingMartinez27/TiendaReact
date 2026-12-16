@@ -5,9 +5,10 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "node --watch src/server.js",
+    "dev": "node --watch --watch-path=src src/server.js",
     "start": "node src/server.js",
     "seed:users": "node src/scripts/seedUsers.js",
+    "seed:demo": "node src/scripts/seedDemo.js",
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {
